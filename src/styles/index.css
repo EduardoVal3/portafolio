@@ -1,0 +1,604 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Dai Banna SIL";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/dai-banna-sil-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Dai Banna SIL";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/dai-banna-sil-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Dai Banna SIL";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/dai-banna-sil-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Dai Banna SIL";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/dai-banna-sil-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/hanken-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/hanken-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+[data-theme="day"] {
+  --font-display: "Dai Banna SIL", Georgia, serif;
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --topbar-h: clamp(46px, 8.07vw, 62px);
+
+  /* Grano sutil de lienzo al óleo en SVG inline (0 peticiones extra) */
+  --canvas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+
+  /* Muestreado exactamente del borde inferior de hero-landscape-plate y desktop-day */
+  --surface-ground: #efe8dc;
+  --surface-card: #e7dfd0;
+  --surface-elevated: #f6f1e6;
+  --surface-frame: #e2d8c5;
+  --topbar-bg: rgba(45, 60, 74, 0.94);
+  --topbar-border: rgba(179, 143, 84, 0.42);
+  --topbar-ink: #f1f4f6;
+  --topbar-muted: #b7c4d0;
+
+  --hero-ink: #253442;
+  --hero-subink: #25292e;
+  --ink-primary: #14171a;
+  --ink-secondary: #373f47;
+  --ink-muted: #58616a;
+
+  --accent-slate: #263544;
+  --accent-brass: #b38f54;
+  --accent-brass-strong: #8f6a30;
+  --accent-ochre: #c39d5b;
+
+  --border-rule: rgba(44, 59, 74, 0.24);
+  --border-strong: rgba(44, 59, 74, 0.44);
+  --inner-frame: rgba(179, 143, 84, 0.34);
+
+  --tag-bg: #e5dccb;
+  --tag-border: #8d7f6b;
+  --tag-ink: #181a1c;
+  --tag-active-bg: #263544;
+  --tag-active-ink: #f4efe6;
+
+  --btn-primary-bg: #263544;
+  --btn-primary-ink: #f4efe6;
+  --btn-primary-border: #b38f54;
+  --btn-secondary-bg: rgba(242, 237, 226, 0.94);
+  --btn-secondary-ink: #1c2834;
+  --btn-secondary-border: rgba(44, 60, 76, 0.38);
+
+  --modal-backdrop: rgba(24, 34, 46, 0.62);
+  --shadow-painterly: 0 7px 20px rgba(24, 36, 48, 0.2), 0 1px 2px rgba(24, 36, 48, 0.16);
+  --shadow-card: 0 12px 30px rgba(38, 46, 56, 0.1), 0 2px 6px rgba(38, 46, 56, 0.06);
+  --linen-opacity: 0.42;
+  --panel-grain-opacity: 0.45;
+  --selection-bg: #263544;
+  --selection-ink: #f4efe6;
+}
+
+[data-theme="dusk"] {
+  /* Muestreado exactamente del borde inferior de hero-landscape-dusk (#161d27) y desktop-dusk (#161a22) */
+  --surface-ground: #161b24;
+  --surface-card: #1c2330;
+  --surface-elevated: #1e2736;
+  --surface-frame: #131821;
+  --topbar-bg: rgba(21, 28, 40, 0.92);
+  --topbar-border: rgba(232, 168, 85, 0.32);
+  --topbar-ink: #f4efe6;
+  --topbar-muted: #9eb0c4;
+
+  --hero-ink: #f4efe6;
+  --hero-subink: #ece4d5;
+  --ink-primary: #f4efe6;
+  --ink-secondary: #cfd8e3;
+  --ink-muted: #9aa9bc;
+
+  --accent-slate: #223042;
+  --accent-brass: #e8a855;
+  --accent-brass-strong: #f0bc70;
+  --accent-ochre: #e8a855;
+
+  --border-rule: rgba(232, 168, 85, 0.24);
+  --border-strong: rgba(232, 168, 85, 0.44);
+  --inner-frame: rgba(232, 168, 85, 0.22);
+
+  --tag-bg: rgba(31, 41, 56, 0.92);
+  --tag-border: rgba(220, 186, 134, 0.42);
+  --tag-ink: #f0e8da;
+  --tag-active-bg: #e8a855;
+  --tag-active-ink: #151b24;
+
+  --btn-primary-bg: #1e2a3b;
+  --btn-primary-ink: #f2c37c;
+  --btn-primary-border: #e8a855;
+  --btn-secondary-bg: rgba(54, 65, 84, 0.84);
+  --btn-secondary-ink: #f4efe6;
+  --btn-secondary-border: rgba(244, 239, 230, 0.36);
+
+  --modal-backdrop: rgba(8, 12, 19, 0.78);
+  --shadow-painterly: 0 9px 26px rgba(4, 8, 15, 0.52), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 16px 38px rgba(4, 8, 15, 0.44), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --linen-opacity: 0.14;
+  --panel-grain-opacity: 0.32;
+  --selection-bg: #e8a855;
+  --selection-ink: #161b24;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--surface-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--surface-ground);
+  color: var(--ink-primary);
+  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: hidden;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: calc(var(--topbar-h) + 20px);
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 3px;
+}
+
+/* Barra superior fija en todo el scroll, con textura sutil de lienzo y ribete de latón */
+.mirador-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--topbar-h);
+  background-color: var(--topbar-bg);
+  background-image: var(--canvas-grain);
+  border-bottom: 1px solid var(--topbar-border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(12, 18, 26, 0.22);
+  color: var(--topbar-ink);
+  transition: background-color 550ms ease, border-color 550ms ease;
+}
+
+.mirador-header-spacer {
+  padding-top: var(--topbar-h);
+}
+
+/* Fondo único y continuo de toda la página (envuelve header + main + footer) para eliminar cualquier costura */
+.page-canvas {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--surface-ground);
+  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--linen-plate-url), var(--canvas-grain);
+  background-repeat: repeat, repeat;
+  background-size: 308px 220px, 140px 140px;
+  opacity: var(--linen-opacity);
+  mix-blend-mode: multiply;
+  transition: opacity 650ms ease;
+}
+
+[data-theme="dusk"] .page-canvas::before {
+  background-image: var(--canvas-grain);
+  background-size: 140px 140px;
+  opacity: 0.34;
+  mix-blend-mode: soft-light;
+}
+
+/* Máscara alpha de respaldo cuando WebGL2 no esté disponible */
+.hero-alpha-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
+}
+
+/* Panel pictórico de taller: superficie texturizada con doble marco arquitectónico coherente con el óleo */
+.atelier-panel {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 250, 238, 0.36);
+  transition: border-color 280ms ease, box-shadow 280ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 600ms ease;
+}
+
+[data-theme="dusk"] .atelier-panel {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(244, 224, 184, 0.12);
+}
+
+.atelier-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--linen-plate-url), var(--canvas-grain);
+  background-repeat: repeat, repeat;
+  background-size: 280px 200px, 140px 140px;
+  opacity: var(--panel-grain-opacity);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dusk"] .atelier-panel::before {
+  mix-blend-mode: soft-light;
+}
+
+/* Filete interior sutil de taller */
+.atelier-panel::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px solid var(--inner-frame);
+  border-radius: 6px;
+}
+
+.atelier-panel-interactive:hover {
+  border-color: var(--accent-brass);
+  transform: translateY(-2px);
+}
+
+/* Sub-tarjetas internas (capas técnicas, chips de stack) texturizadas */
+.atelier-subplate {
+  position: relative;
+  background-color: var(--surface-ground);
+  background-image: var(--canvas-grain);
+  border: 1px solid var(--border-rule);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.22);
+}
+
+[data-theme="dusk"] .atelier-subplate {
+  box-shadow: inset 0 1px 0 rgba(244, 224, 184, 0.08);
+}
+
+/* Marco 16:10 para la captura / landing de cada proyecto */
+.atelier-preview-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 7px;
+  background-color: var(--surface-frame);
+  background-image: var(--linen-plate-url), var(--canvas-grain);
+  background-size: 260px 186px, 140px 140px;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: inset 0 2px 10px rgba(20, 28, 38, 0.14);
+}
+
+[data-theme="dusk"] .atelier-preview-frame {
+  background-color: #131923;
+  background-image: radial-gradient(circle at 50% 35%, rgba(232, 168, 85, 0.08) 0%, transparent 72%), var(--canvas-grain);
+  background-size: 100% 100%, 140px 140px;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Separador pictórico tipo trazo de pincel */
+.brush-divider {
+  width: 100%;
+  height: 14px;
+  color: var(--accent-brass);
+  opacity: 0.55;
+}
+
+/* Botones estilizados en armonía pictórica con textura de lienzo y ribete de latón */
+.btn-painterly-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  background-color: var(--btn-primary-bg);
+  background-image: linear-gradient(180deg, rgba(255, 245, 224, 0.08) 0%, rgba(0, 0, 0, 0.12) 100%), var(--canvas-grain);
+  color: var(--btn-primary-ink);
+  border: 1.5px solid var(--btn-primary-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-painterly), inset 0 1px 0 rgba(255, 245, 224, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 260ms ease;
+  cursor: pointer;
+}
+
+.btn-painterly-primary:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-ochre);
+  box-shadow: 0 10px 24px rgba(18, 28, 39, 0.3), inset 0 1px 0 rgba(255, 245, 224, 0.28);
+}
+
+.btn-painterly-primary:active {
+  transform: translateY(0);
+}
+
+.btn-painterly-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  background-color: var(--btn-secondary-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(164, 146, 118, 0.1) 100%), var(--canvas-grain);
+  color: var(--btn-secondary-ink);
+  border: 1.5px solid var(--btn-secondary-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-painterly), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(42, 54, 68, 0.12);
+  backdrop-filter: blur(4px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 260ms ease;
+  cursor: pointer;
+}
+
+.btn-painterly-secondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-brass);
+}
+
+/* Etiquetas artesanales de capa estilo sello sobre papel de algodón texturizado */
+.stamp-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  background-color: var(--tag-bg);
+  background-image: var(--canvas-grain);
+  color: var(--tag-ink);
+  border: 1.5px solid var(--tag-border);
+  border-radius: 3px 6px 4px 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 2px rgba(96, 82, 62, 0.18), 0 1px 2px rgba(24, 30, 38, 0.12);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 180ms ease;
+  cursor: pointer;
+}
+
+.stamp-tag:hover {
+  border-color: var(--accent-brass-strong);
+  transform: translateY(-1px);
+}
+
+.stamp-tag[data-active="true"] {
+  background-color: var(--tag-active-bg);
+  color: var(--tag-active-ink);
+  border-color: var(--accent-brass);
+}
+
+/* Reglas proporcionales del primer viewport móvil */
+.mirador-nav-brand {
+  font-size: clamp(0.75rem, 2.75vw, 1.32rem);
+}
+
+.mirador-nav-links {
+  gap: clamp(0.6rem, 2.5vw, 1.45rem);
+  font-size: clamp(0.76rem, 2.8vw, 1.35rem);
+}
+
+.mirador-nav-icon {
+  width: clamp(13px, 2.35vw, 18px);
+  height: clamp(13px, 2.35vw, 18px);
+}
+
+.mirador-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 768 / 998;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.mirador-headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.1rem, 14.2vw, 6.82rem);
+  line-height: 0.87;
+  letter-spacing: -0.02em;
+  color: var(--hero-ink);
+  transition: color 550ms ease;
+}
+
+.mirador-subtitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.26rem, 5.45vw, 2.62rem);
+  line-height: 1.16;
+  color: var(--hero-subink);
+  transition: color 550ms ease;
+}
+
+.mirador-cta-row {
+  gap: clamp(0.5rem, 2.2vw, 1.15rem);
+}
+
+.mirador-cta-btn {
+  height: clamp(38px, 9.75vw, 75px);
+  padding-inline: clamp(0.85rem, 3.4vw, 1.75rem);
+  font-size: clamp(0.84rem, 3.35vw, 1.6rem);
+}
+
+.folio-project-number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.65rem, 6.2vw, 2.55rem);
+  line-height: 1.02;
+  color: var(--ink-muted);
+}
+
+.folio-project-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 6.2vw, 2.55rem);
+  line-height: 1.04;
+  color: var(--ink-primary);
+  border-bottom: 2px solid var(--accent-brass);
+  padding-bottom: 0.06em;
+}
+
+.folio-project-stack {
+  font-family: var(--font-sans);
+  font-size: clamp(0.85rem, 2.7vw, 1.02rem);
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.folio-stamp-tag {
+  font-size: clamp(0.75rem, 2.2vw, 0.86rem);
+  padding: 0.2rem 0.65rem;
+}
+
+.folio-project-cta {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(0.9rem, 2.6vw, 1rem);
+  color: var(--ink-primary);
+}
+
+[data-theme="dusk"] .folio-project-cta {
+  color: var(--accent-brass);
+}
+
+/* Adaptación a medida para Desktop (>= 960px) con plate panorámico 16:9 */
+@media (min-width: 960px) {
+  :root,
+  [data-theme="day"],
+  [data-theme="dusk"] {
+    --topbar-h: 60px;
+  }
+
+  .mirador-nav-brand {
+    font-size: 0.95rem;
+  }
+
+  .mirador-nav-links {
+    gap: 1.5rem;
+    font-size: 0.94rem;
+  }
+
+  .mirador-nav-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .mirador-stage {
+    aspect-ratio: 16 / 9;
+    min-height: 580px;
+    max-height: 860px;
+  }
+
+  .mirador-headline {
+    font-size: clamp(3.75rem, 5.4vw, 5.35rem);
+    line-height: 0.92;
+  }
+
+  .mirador-subtitle {
+    font-size: clamp(1.45rem, 2.15vw, 2.05rem);
+    line-height: 1.2;
+  }
+
+  .mirador-cta-row {
+    gap: 1rem;
+  }
+
+  .mirador-cta-btn {
+    height: 52px;
+    padding-inline: 1.55rem;
+    font-size: 1rem;
+  }
+
+  .folio-project-number,
+  .folio-project-title {
+    font-size: clamp(1.85rem, 2.4vw, 2.3rem);
+  }
+}
+
+/* Scrollbar sutil integrado al tema */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-ground);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 2px solid var(--surface-ground);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T04:48:00.000Z",
+  "title": "Design System: Eduardo Valenzuela — Mirador Continuo",
+  "extensions": {
+    "colorMeta": {
+      "mineral-linen": {
+        "role": "neutral",
+        "displayName": "Mineral Linen",
+        "canonical": "#f3efe6",
+        "tonalRamp": ["#2c2924", "#47423a", "#676054", "#8a8272", "#aea594", "#cfc8ba", "#e5dfd3", "#f3efe6"]
+      },
+      "linen-elevated": {
+        "role": "neutral",
+        "displayName": "Linen Elevated",
+        "canonical": "#f8f5ee",
+        "tonalRamp": ["#2f2c27", "#4d483f", "#70695d", "#958d7f", "#b8b0a2", "#d8d2c6", "#ede8de", "#f8f5ee"]
+      },
+      "linen-card": {
+        "role": "neutral",
+        "displayName": "Linen Card",
+        "canonical": "#ebe5d8",
+        "tonalRamp": ["#2a2620", "#453f34", "#645c4d", "#877d6a", "#aaa08b", "#cac1ae", "#e0d9c9", "#ebe5d8"]
+      },
+      "mountain-slate": {
+        "role": "primary",
+        "displayName": "Mountain Slate",
+        "canonical": "#263544",
+        "tonalRamp": ["#131c25", "#1c2835", "#263544", "#374b5f", "#4e6780", "#718da8", "#a4bad0", "#dae5f0"]
+      },
+      "topbar-slate": {
+        "role": "primary",
+        "displayName": "Topbar Slate",
+        "canonical": "#2e3d4b",
+        "tonalRamp": ["#151e27", "#212e3a", "#2e3d4b", "#405466", "#597187", "#7d96ad", "#adc0d1", "#dee7ef"]
+      },
+      "weathered-brass": {
+        "role": "primary",
+        "displayName": "Weathered Brass",
+        "canonical": "#b38f54",
+        "tonalRamp": ["#352814", "#544021", "#765a2f", "#98753f", "#b38f54", "#caa972", "#e0c89f", "#f3e6cf"]
+      },
+      "brass-deep": {
+        "role": "primary",
+        "displayName": "Weathered Brass Deep",
+        "canonical": "#9c763a",
+        "tonalRamp": ["#2f220e", "#4b3718", "#6b4f23", "#88652f", "#9c763a", "#bc965a", "#d9bc8b", "#f0e1c6"]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Ink Charcoal",
+        "canonical": "#14171a",
+        "tonalRamp": ["#0b0d0f", "#14171a", "#272c31", "#414850", "#616a74", "#89939d", "#bcc3ca", "#e6e9ec"]
+      },
+      "ink-slate-muted": {
+        "role": "neutral",
+        "displayName": "Ink Slate Muted",
+        "canonical": "#5a636c",
+        "tonalRamp": ["#1f2327", "#33393f", "#474f57", "#5a636c", "#77818b", "#99a2ab", "#c2c8ce", "#e8ebee"]
+      },
+      "twilight-midnight": {
+        "role": "secondary",
+        "displayName": "Twilight Midnight",
+        "canonical": "#141d29",
+        "tonalRamp": ["#0b1017", "#141d29", "#1f2d40", "#2f435d", "#456082", "#6784a8", "#9cb4d1", "#d6e2f0"]
+      },
+      "twilight-elevated": {
+        "role": "secondary",
+        "displayName": "Twilight Elevated",
+        "canonical": "#202d3f",
+        "tonalRamp": ["#101721", "#182230", "#202d3f", "#31445d", "#476182", "#6a86aa", "#a0b6d1", "#d8e3f0"]
+      },
+      "lantern-amber": {
+        "role": "secondary",
+        "displayName": "Lantern Amber",
+        "canonical": "#e8a855",
+        "tonalRamp": ["#3b250c", "#5e3c14", "#84551d", "#ad722a", "#d18f3d", "#e8a855", "#f2c689", "#fae5c7"]
+      },
+      "parchment-ivory": {
+        "role": "neutral",
+        "displayName": "Parchment Ivory",
+        "canonical": "#f4efe6",
+        "tonalRamp": ["#2d2a24", "#494339", "#6a6254", "#8e8473", "#b2a896", "#d2cabd", "#e6e0d5", "#f4efe6"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero name over the sunlit or twilight sky." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Core positioning statement directly below the hero name." },
+      "project-title": { "displayName": "Project Title", "purpose": "Indexed system headings with continuous underline." },
+      "body": { "displayName": "Body", "purpose": "Readable architecture breakdowns, summaries, and education details." },
+      "label": { "displayName": "Label", "purpose": "Uppercase filter labels, section metadata, and layer titles." }
+    },
+    "shadows": [
+      { "name": "painterly-day", "value": "0 6px 18px rgba(24, 36, 48, 0.18), 0 1px 2px rgba(24, 36, 48, 0.14)", "purpose": "Floating hero buttons in Day mode." },
+      { "name": "painterly-dusk", "value": "0 8px 24px rgba(5, 10, 18, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35)", "purpose": "Floating hero buttons in Dusk mode." },
+      { "name": "card-day", "value": "0 10px 28px rgba(32, 42, 54, 0.08)", "purpose": "Expanded architecture dossiers and capability plates in Day mode." },
+      { "name": "card-dusk", "value": "0 14px 36px rgba(4, 9, 16, 0.36)", "purpose": "Expanded architecture dossiers and capability plates in Dusk mode." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Accordion reveals, theme color transitions, and button lift." },
+      { "name": "theme-crossfade", "value": "700ms ease-out", "purpose": "Smooth opacity crossfade between Day and Dusk 2K oil-painting plates." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "portrait-comp", "value": "768px" },
+      { "name": "desktop-widescreen", "value": "960px" },
+      { "name": "desktop-wide", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Painterly Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary CTA button with mountain-slate pigment and weathered brass hairline trim.",
+      "html": "<button class=\"ds-btn-primary\">Descargar CV</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 500; background: #263544; color: #f4efe6; border: 1.5px solid #b38f54; border-radius: 8px; box-shadow: 0 6px 18px rgba(24,36,48,0.18), inset 0 1px 0 rgba(255,245,224,0.14); cursor: pointer; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), border-color 0.25s ease; } .ds-btn-primary:hover { transform: translateY(-1px); border-color: #c39d5b; } .ds-btn-primary:active { transform: translateY(0); } .ds-btn-primary:focus-visible { outline: 2px solid #b38f54; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Gesso Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary warm linen CTA button paired with the primary slate button over the painted sky.",
+      "html": "<button class=\"ds-btn-secondary\">Explorar sistemas</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 500; background: rgba(240,237,229,0.92); color: #1c2834; border: 1.5px solid rgba(42,58,72,0.34); border-radius: 8px; box-shadow: 0 6px 18px rgba(24,36,48,0.14); cursor: pointer; transition: transform 0.22s ease, border-color 0.25s ease; } .ds-btn-secondary:hover { transform: translateY(-1px); border-color: #b38f54; } .ds-btn-secondary:focus-visible { outline: 2px solid #b38f54; outline-offset: 3px; }"
+    },
+    {
+      "name": "Artisan Layer Stamp",
+      "kind": "chip",
+      "refersTo": "stamp-tag",
+      "description": "Interactive cotton-paper stamp badge used to label and filter system layers (UI, API, Datos, Cloud).",
+      "html": "<div class=\"ds-stamp-row\"><button class=\"ds-stamp\">UI</button><button class=\"ds-stamp ds-stamp-active\">Datos</button></div>",
+      "css": ".ds-stamp-row { display: inline-flex; gap: 8px; } .ds-stamp { font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 14px; font-weight: 500; padding: 4px 12px; background: #e8dfd0; color: #181a1c; border: 1.5px solid #9a8d7a; border-radius: 3px 5px 3px 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(24,30,38,0.1); cursor: pointer; transition: all 0.2s ease; } .ds-stamp:hover { border-color: #9c763a; transform: translateY(-1px); } .ds-stamp-active { background: #263544; color: #f4efe6; border-color: #b38f54; } .ds-stamp:focus-visible { outline: 2px solid #b38f54; outline-offset: 2px; }"
+    },
+    {
+      "name": "Sticky Slate Topbar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Slim deep mountain-slate navigation bar hosting brand wordmark, section links, Day/Dusk toggle, and ES/EN switch.",
+      "html": "<nav class=\"ds-topbar\"><span class=\"ds-brand\">EDUARDO VALENZUELA</span><div class=\"ds-links\"><span>Sistemas</span><span>CV</span><span class=\"ds-lang\">ES / EN</span></div></nav>",
+      "css": ".ds-topbar { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 24px; background: #2e3d4b; color: #f4efe6; font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-brand { font-size: 14px; font-weight: 500; letter-spacing: 0.08em; } .ds-links { display: flex; gap: 18px; font-size: 14px; align-items: center; } .ds-lang { color: #b7c4d0; }"
+    },
+    {
+      "name": "Project Architecture Dossier",
+      "kind": "card",
+      "refersTo": "stamp-tag",
+      "description": "Indexed serif project entry on primed linen expanding in-place to show layered architecture specs.",
+      "html": "<div class=\"ds-dossier\"><span class=\"ds-num\">01</span><div><div class=\"ds-title\">eSports Platform</div><div class=\"ds-stack\">(Next.js · NestJS · Oracle PL/SQL · Docker · Azure)</div><div class=\"ds-cta\">Inspeccionar arquitectura →</div></div></div>",
+      "css": ".ds-dossier { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 20px; background: #f3efe6; color: #14171a; font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-num { font-family: 'Dai Banna SIL', Georgia, serif; font-size: 36px; font-weight: 700; color: #5a636c; line-height: 1; } .ds-title { display: inline-block; font-family: 'Dai Banna SIL', Georgia, serif; font-size: 36px; font-weight: 700; line-height: 1.02; border-bottom: 2.5px solid #14171a; padding-bottom: 2px; } .ds-stack { margin-top: 8px; font-size: 15px; color: #14171a; } .ds-cta { margin-top: 12px; font-size: 15px; font-weight: 500; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Highland Lookout Folio",
+    "overview": "This system joins the expansive calm of a plein-air highland oil painting with the structural honesty of an engineering dossier. The opening panorama is never background decoration: it acts as a living architectural threshold that transitions smoothly between sunlit morning (data-theme=\"day\") and golden-hour twilight (data-theme=\"dusk\"), melting through an organic oil-brushstroke horizon directly into a warm primed-linen folio of inspectable systems.\n\nEvery interface element rejects both generic dark-neon developer templates and cliché pastel aesthetics. Cherry blossoms remain grounded through gnarled dark bark, deep mountain-slate typography, weathered brass hairlines, and crisp architectural cadence. Custom 2.5D motion (gentle depth parallax, drifting painted petals, subtle laptop code pulse, and warm dusk lantern breathing) runs in a lightweight Canvas 2D layer and halts cleanly under prefers-reduced-motion.",
+    "keyCharacteristics": [
+      "Dual-atmosphere visual world (Day sunlit highlands ↔ Dusk twilight sunset) backed by pixel-aligned 2K gflow image plates for both mobile (3:4) and desktop (16:9).",
+      "Warm primed mineral-linen ground with subtle tileable canvas tooth in Day mode, shifting to deep twilight mountain-slate with lantern-amber highlights in Dusk mode.",
+      "Sculptural serif headlines (Dai Banna SIL) paired with crisp neutral humanist sans (Hanken Grotesk), both self-hosted locally as .woff2 files.",
+      "Painterly-harmonized controls (brass-trimmed slate buttons, gesso-linen secondary actions, and hand-stamped cotton-paper layer tags) maintaining strict WCAG readability."
+    ],
+    "rules": [
+      {
+        "name": "The Brushstroke Seam Rule",
+        "body": "The oil-painted hero plate must always terminate into the exact hex value of --surface-ground (#f3efe6 in Day, #141d29 in Dusk) with zero hard rectangular divider line between hero and first project entry.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pigmented Contrast Rule",
+        "body": "Never tint secondary text with raw neutral gray on colored or twilight surfaces; derive secondary inks from mountain-slate in Day (#3b4249) and cooled twilight parchment in Dusk (#cfd8e3) to sustain >=4.5:1 contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Calm Canvas Rule",
+        "body": "Motion and depth parallax stay bounded (scale(1.015), subtle mouse/scroll offset) and disable completely when prefers-reduced-motion: reduce is active.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every shipping raster inside assets/plates/ generated via gflow image with embedded prompt provenance (impeccable embed-prompt).",
+      "Do preserve both data-theme=\"day\" and data-theme=\"dusk\" contrast tokens and bilingual es/en parity when adding new projects to src/data/portfolio.ts.",
+      "Do self-host fonts locally in src/fonts/ and honor prefers-reduced-motion: reduce across both CSS transitions and AtmosphericCanvas.",
+      "Do expand project details in-place inside ProjectDossier instead of interrupting recruiters with modal popups."
+    ],
+    "donts": [
+      "Don't add pixel-art aesthetics, neon glows, cartoon mascots, personal headshot portraits, or public personal phone numbers.",
+      "Don't use skill-percentage progress bars, invented live demo URLs, or unverified metrics.",
+      "Don't place eyebrows/kickers above headings or hard horizontal dividers across the hero-to-folio brushstroke transition."
+    ]
+  }
+}
