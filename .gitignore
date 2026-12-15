@@ -3,15 +3,17 @@ dist/
 .env
 .env.*
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
 
-# Archivos fuente locales del CV (la copia pública servida vive en public/CV_Elmer_Valenzuela_.pdf)
-cv.md
-CV_Elmer_Valenzuela_.pdf
+# Archivos fuente locales en la raíz (la copia pública servida vive en public/CV_Elmer_Valenzuela_.pdf)
+/cv.md
+/CV_Elmer_Valenzuela_.pdf
 
 # Artefactos temporales/runtime de impeccable (se versionan PRODUCT.md, DESIGN.md, config.json, design.json y surfaces/)
 .impeccable/config.local.json
+.impeccable/hook.cache.json
 .impeccable/build/
 .impeccable/review/
 .impeccable/mocks/
