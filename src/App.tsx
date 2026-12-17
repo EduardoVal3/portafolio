@@ -6,7 +6,6 @@ import {
   Download,
   FileText,
   Github,
-  Linkedin,
   Mail,
 } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
@@ -298,8 +297,8 @@ export function App() {
               </p>
 
               <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-                {/* Tarjeta Email: clic abre mailto + botón dedicado para copiar */}
-                <div className="contact-card justify-between">
+                {/* Tarjeta Email destacada a ancho completo para equilibrar la grilla de 3 acciones */}
+                <div className="contact-card justify-between sm:col-span-2">
                   <a
                     href={`mailto:${CONTACT.email}`}
                     className="flex min-w-0 flex-1 items-center gap-3.5 no-underline"
@@ -354,30 +353,7 @@ export function App() {
                   <ArrowUpRight className="contact-card-arrow h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
 
-                {/* Tarjeta LinkedIn */}
-                <a
-                  href={CONTACT.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-card justify-between no-underline"
-                >
-                  <span className="flex min-w-0 items-center gap-3.5">
-                    <span className="contact-card-icon" aria-hidden="true">
-                      <Linkedin className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-mono text-[11px] font-semibold tracking-[0.07em] uppercase text-[var(--ink-muted)]">
-                        {UI_COPY.contact.cards.linkedinLabel[lang]}
-                      </span>
-                      <span className="mt-0.5 block truncate text-sm font-semibold text-[var(--ink-primary)]">
-                        eduardo-valenzuela-m
-                      </span>
-                    </span>
-                  </span>
-                  <ArrowUpRight className="contact-card-arrow h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
-
-                {/* Tarjeta CV PDF */}
+                {/* Tarjeta CV */}
                 <a
                   href={CONTACT.cvPath}
                   download={CONTACT.cvFileName}
@@ -423,14 +399,6 @@ export function App() {
                 className="text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent-brass-strong)]"
               >
                 GitHub
-              </a>
-              <a
-                href={CONTACT.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent-brass-strong)]"
-              >
-                LinkedIn
               </a>
               <a
                 href={CONTACT.cvPath}

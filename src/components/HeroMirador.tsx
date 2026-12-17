@@ -203,15 +203,12 @@ export function HeroMirador({
             >
               {/* Cabecera del drawer */}
               <div
-                className="flex items-center justify-between border-b px-5"
+                className="flex items-center justify-end border-b px-5"
                 style={{
                   height: 'var(--topbar-h)',
                   borderColor: 'var(--border-rule)',
                 }}
               >
-                <span className="text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink-muted)]">
-                  {UI_COPY.nav.menuLabel[lang]}
-                </span>
                 <button
                   ref={closeBtnRef}
                   type="button"

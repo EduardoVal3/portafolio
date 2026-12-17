@@ -123,15 +123,10 @@ export function ArchitectureModal({ project, lang, onClose }: ArchitectureModalP
                 </div>
               )}
 
-              {/* Problema que resuelve */}
-              <div>
-                <h3 className="m-0 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink-muted)]">
-                  {UI_COPY.projects.problemTitle[lang]}
-                </h3>
-                <p className="mt-2 mb-0 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[0.95rem]">
-                  {project.problem[lang]}
-                </p>
-              </div>
+              {/* Descripción del problema */}
+              <p className="m-0 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[0.95rem]">
+                {project.problem[lang]}
+              </p>
 
               {/* Arquitectura por capas */}
               <div className="mt-6">
