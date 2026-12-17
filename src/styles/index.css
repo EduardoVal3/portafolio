@@ -65,8 +65,12 @@
 
   /* Muestreado exactamente del borde inferior de hero-landscape-plate y desktop-day */
   --surface-ground: #efe8dc;
+  --surface-band: #e6decf;
+  --surface-footer: #ded5c3;
   --surface-card: #e7dfd0;
   --surface-elevated: #f6f1e6;
+  --surface-plate: #f4efe4;
+  --surface-spec: #ece4d5;
   --surface-frame: #e2d8c5;
   --topbar-bg: rgba(45, 60, 74, 0.94);
   --topbar-border: rgba(179, 143, 84, 0.42);
@@ -77,11 +81,11 @@
   --hero-subink: #25292e;
   --ink-primary: #14171a;
   --ink-secondary: #373f47;
-  --ink-muted: #58616a;
+  --ink-muted: #535d67;
 
   --accent-slate: #263544;
   --accent-brass: #b38f54;
-  --accent-brass-strong: #8f6a30;
+  --accent-brass-strong: #7c5922;
   --accent-ochre: #c39d5b;
 
   --border-rule: rgba(44, 59, 74, 0.24);
@@ -113,8 +117,12 @@
 [data-theme="dusk"] {
   /* Muestreado exactamente del borde inferior de hero-landscape-dusk (#161d27) y desktop-dusk (#161a22) */
   --surface-ground: #161b24;
+  --surface-band: #1b2230;
+  --surface-footer: #11161f;
   --surface-card: #1c2330;
   --surface-elevated: #1e2736;
+  --surface-plate: #202938;
+  --surface-spec: #131923;
   --surface-frame: #131821;
   --topbar-bg: rgba(21, 28, 40, 0.92);
   --topbar-border: rgba(232, 168, 85, 0.32);
@@ -243,10 +251,10 @@ footer[id] {
   mix-blend-mode: soft-light;
 }
 
-/* Máscara alpha de respaldo cuando WebGL2 no esté disponible */
+/* Máscara alpha sincronizada con el borde pictórico real de los plates (sin difuminado agresivo) */
 .hero-alpha-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.55) 91%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 96.5%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 96.5%, transparent 100%);
 }
 
 /* Panel pictórico de taller: superficie texturizada con doble marco arquitectónico coherente con el óleo */
@@ -572,6 +580,173 @@ footer[id] {
   .folio-project-title {
     font-size: clamp(1.85rem, 2.4vw, 2.3rem);
   }
+}
+
+/* Bandas tonales alternadas debajo del hero (respetando la fusión continua del primer bloque) */
+.folio-band-alt {
+  background-color: var(--surface-band);
+  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folio-section-rule {
+  width: 2rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--accent-brass);
+}
+
+/* Tarjeta editorial limpia: un solo borde fino, superficie cálida y hover contenido */
+.editorial-card {
+  position: relative;
+  background-color: var(--surface-plate);
+  border: 1px solid var(--border-rule);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 600ms ease;
+}
+
+.editorial-card:hover {
+  border-color: var(--accent-brass);
+  transform: translateY(-2px);
+}
+
+/* Placa técnica: fluida en móvil para evitar recortes, 16:10 en desktop o cuando muestra previewImage */
+.spec-plate {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--surface-spec);
+  border: 1px solid var(--border-rule);
+  transition:
+    border-color 260ms ease,
+    background-color 600ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spec-plate-media {
+  aspect-ratio: 19 / 10;
+  container-type: size;
+}
+
+.spec-plate-media-wide {
+  aspect-ratio: 2 / 1;
+}
+
+/* Captura completa de página desktop: en reposo muestra el inicio y al pasar el cursor hace scroll fluido hasta el final */
+.preview-scroll-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: translateY(0);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.spec-plate-media:hover .preview-scroll-img,
+.spec-plate-media:focus-visible .preview-scroll-img {
+  transform: translateY(min(0px, calc(100cqh - 100%)));
+  transition: transform var(--preview-scroll-duration, 5.2s) cubic-bezier(0.25, 0.08, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spec-plate-media:hover .preview-scroll-img,
+  .spec-plate-media:focus-visible .preview-scroll-img {
+    transform: none;
+  }
+}
+
+@media (min-width: 860px) {
+  .spec-plate:not(.spec-plate-media) {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.spec-plate:hover {
+  border-color: var(--accent-brass);
+}
+
+/* Etiquetas discretas de stack en tarjetas de proyecto */
+.stack-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.58rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-secondary);
+  background-color: var(--surface-ground);
+  border: 1px solid var(--border-rule);
+}
+
+/* Tarjetas interactivas 2×2 de contacto */
+.contact-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  background-color: var(--surface-plate);
+  border: 1px solid var(--border-rule);
+  box-shadow: 0 6px 18px rgba(24, 34, 46, 0.06);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    background-color 600ms ease;
+}
+
+[data-theme="dusk"] .contact-card {
+  box-shadow: 0 8px 22px rgba(4, 8, 15, 0.3);
+}
+
+.contact-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-brass);
+}
+
+.contact-card-icon {
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-rule);
+  background-color: var(--surface-ground);
+  color: var(--ink-secondary);
+  transition: border-color 220ms ease, color 220ms ease;
+}
+
+.contact-card:hover .contact-card-icon {
+  border-color: var(--accent-brass);
+  color: var(--accent-brass-strong);
+}
+
+.contact-card-arrow {
+  color: var(--ink-muted);
+  transition: transform 220ms ease, color 220ms ease;
+}
+
+.contact-card:hover .contact-card-arrow {
+  color: var(--accent-brass-strong);
+  transform: translate(2px, -2px);
+}
+
+.editorial-footer {
+  background-color: var(--surface-footer);
+  border-top: 2px solid var(--accent-brass);
+  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 500ms ease;
 }
 
 /* Scrollbar sutil integrado al tema */

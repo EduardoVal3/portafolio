@@ -8,61 +8,60 @@ web
 
 ## Stack
 
-Vite + React + TypeScript (static SPA), Tailwind CSS v4 + CSS Custom Properties, Motion (`motion/react` with `prefers-reduced-motion` support), custom lightweight Canvas 2D / WebGL2 visual effect module (no heavy 3D/effect libraries), and a zero-dependency typed ES/EN i18n dictionary + React Context.
+Vite + React + TypeScript (static SPA), Tailwind CSS v4 + CSS Custom Properties, Motion (`motion/react` with `prefers-reduced-motion` support), custom lightweight WebGL2 / Canvas 2D hero atmosphere module (no heavy 3D libraries), and a zero-dependency typed ES/EN i18n dictionary.
 
 ## Users
 
-- **Primary:** Technical recruiters and engineering leads hiring for internships or junior/mid-level Full-Stack, Backend, or Data/Systems Engineering roles. They arrive from a CV, LinkedIn, or GitHub link with limited time (often scanning on mobile first or desktop at work) and need to quickly verify engineering judgment, end-to-end depth, and execution quality, then reach out or download the CV.
+- **Primary:** Technical recruiters and engineering leads hiring for internships or junior/mid-level Full-Stack, Backend, or Data/Database Engineering roles. They arrive from a CV, LinkedIn, or GitHub link with limited time (often scanning on mobile first or desktop at work) and need to quickly verify engineering judgment, end-to-end depth, and execution quality, then inspect live demos/repos, download the CV, or reach out.
 
 ## Product Purpose
 
-A bilingual (Spanish default, instant switch to English) personal engineering portfolio for Eduardo Valenzuela that proves real full-stack systems capability—from frontend UI and APIs down to relational databases, corporate BI/Data Warehousing, and real deployment—rather than claiming it through a generic student resume page. Success means a technical evaluator leaves remembering concrete systems craft and takes a direct action: contacting Eduardo via email/LinkedIn, inspecting GitHub, or downloading his CV PDF.
+A bilingual (Spanish default, instant switch to English) personal engineering portfolio for Eduardo Valenzuela that proves real full-stack systems capability—from frontend UI and typed APIs down to relational databases, corporate BI/Data Warehousing, and production deployments—rather than claiming it through a generic student resume page. Success means a technical evaluator leaves remembering concrete systems craft and takes a direct action: testing a live demo, inspecting GitHub, downloading the CV PDF, or contacting Eduardo via email/LinkedIn.
 
 ## Positioning
 
-End-to-end Full-Stack Systems Engineer: unlike typical university or junior portfolios limited to static frontend demos, Eduardo builds and deploys complete platforms spanning modern web interfaces (React, Next.js, TypeScript), scalable APIs (NestJS, .NET), transactional and analytical databases (Oracle PL/SQL, SQL Server, PostgreSQL, Data Warehouses/OLAP/Power BI), and cloud/Docker deployments—supported by branch/PR workflows and AI-assisted engineering.
+Full-Stack Developer with strong focus on Backend and Databases: Eduardo designs, tests, and deploys complete platforms spanning modern web interfaces (TypeScript, React, Next.js), structured backend APIs (NestJS, Prisma, Kong Gateway, .NET), transactional and analytical databases (PostgreSQL, Oracle, SQL Server, MongoDB, SSIS/SSAS/Power BI/SSRS), and containerized cloud deployments (Docker, GitHub Actions, Cloudflare Pages, Render, Neon).
 
 ## Operating Context
 
 - Evaluated on both **mobile** (e.g., opening a link from LinkedIn/email on a phone) and **desktop** (engineering managers reviewing alongside GitHub and the PDF CV).
-- Must function as a fast, zero-backend static site deployable on standard static hosting (Vercel, Cloudflare Pages, GitHub Pages, or self-hosted VM).
-- Projects list is actively evolving: initial build showcases the 4 real projects from the CV inside a clean, modular data structure designed for effortless replacement or expansion with repositories from `github.com/EduardoVal3`.
+- Must function as a fast, zero-backend static site deployable on standard static hosting (Cloudflare Pages, Vercel, or GitHub Pages).
+- Projects showcase the 4 audited systems from `docs/proyectos.md` and `cv.md` inside a clean, typed data structure ready for future screenshots and additional repositories from `github.com/EduardoVal3`.
 
 ## Capabilities and Constraints
 
-- **Bilingual (ES/EN) + Day/Dusk atmospheric theme:** Spanish (`es`) by default with an instant client-side toggle to English (`en`), plus an instant **Día / Atardecer (Day / Dusk)** atmospheric theme switch that smoothly transitions both the living oil-painted 2.5D landscape (sunlit morning highlands -> golden-hour twilight with lit village windows and glowing camp lantern) and the entire UI color palette without page reload.
-- **Responsive Mobile-first + Desktop-grade:** Designed intentionally for mobile first while ensuring desktop feels bespoke rather than stretched.
-- **Custom visual effects constraint:** Living 2.5D oil-painting canvas effect (multi-plane depth parallax on scroll/pointer, drifting painted cherry petals, soft atmospheric cloud/light movement, and subtle animated code on the foreground laptop screen), strictly **no pixel-art aesthetic**, and must degrade gracefully to crisp static stillness under `prefers-reduced-motion`.
-- **Painterly-harmonized UI components:** Buttons, toggles, dividers, badges, and project dossiers are crafted to harmonize materially with the oil painting (warm primed-linen/gesso surfaces, pigmented mountain-slate/twilight-indigo ink, weathered brass/ochre accents, brushstroke/atelier framing) while maintaining strict WCAG contrast, readability, and keyboard accessibility.
-- **Image generation constraint:** All visual comps, plates, textures, and graphic assets in this project must be generated exclusively via `gflow image`.
-- **Public contact channels:** Email (`mejiavalenzuelaed@gmail.com`), GitHub (`github.com/EduardoVal3`), LinkedIn (`linkedin.com/in/eduardo-valenzuela-m`), and direct PDF CV download. Personal phone number (`+504 3251-1540`) is **excluded** from the public site.
-- **Truthfulness / no fabrication:** Do not invent metrics, employers, testimonials, live demo URLs, or GitHub stars not backed by real evidence. Pending repo/demo links must be clearly structured for future insertion without fake claims.
-- **No UI code before visual sign-off:** Implementation waits until the visual direction and winning comp are approved.
+- **Bilingual (ES/EN) + Day/Dusk atmospheric theme:** Spanish (`es`) by default with an instant client-side toggle to English (`en`), plus an instant **Día / Atardecer (Day / Dusk)** atmospheric theme switch that smoothly transitions both the living oil-painted 2.5D landscape and the entire UI color palette without page reload.
+- **Immutable Hero:** The animated Day ↔ Dusk hero (desktop and mobile) is approved and frozen; iterations below the hero preserve its visual seam (`--surface-ground`) and navigation anchors (`#sistemas`, `#capacidades`, `#contacto`).
+- **Responsive Mobile-first + Desktop-grade:** Designed intentionally for mobile first while ensuring desktop feels editorial, airy, and bespoke.
+- **Painterly-harmonized editorial UI:** Below the hero, alternating tonal surface bands (`--surface-ground` and `--surface-band`), crisp typography (`Dai Banna SIL` + `Hanken Grotesk`), weathered brass/amber hairlines, and restrained microinteractions keep content concise and scannable while honoring WCAG contrast and `prefers-reduced-motion`.
+- **Public contact channels:** Email (`mejiavalenzuelaed@gmail.com`), GitHub (`github.com/EduardoVal3`), LinkedIn (`linkedin.com/in/eduardo-valenzuela-m`), and direct PDF CV download. Personal phone number is strictly **excluded** from every file and public surface in this repository.
+- **Content discipline:** Keep portfolio copy focused strictly on engineered architecture, verified product capabilities (such as GrammaLab's deterministic formal engine with pedagogical tutor), and real system outcomes—without workflow hype, university course codes, or cloud-tier filler.
+- **Truthfulness / no fabrication:** All metrics, live demo URLs, repository links, and stack details come strictly from audited repositories documented in `docs/proyectos.md` and `cv.md`.
 
 ## Brand Commitments
 
-- **Display name:** Eduardo Valenzuela (consistent with GitHub `EduardoVal3` and LinkedIn `eduardo-valenzuela-m`; full legal name on CV is Elmer Eduardo Valenzuela Mejía, Honduras / UNAH).
-- **No personal portrait photo (faceless POV vignette instead):** No face or headshot photo; instead, the oil-painted highland landscape includes an understated, faceless first-person/lookout vignette representing Eduardo at work (weathered wooden lookout edge or wool field blanket, casual trousers/sneakers with zero face shown, open laptop displaying dark-mode code, ceramic coffee mug, and a brass camp lantern that lights up in Dusk mode).
-- **Originality bar:** Must feel unmistakable and custom-crafted—never a generic AI portfolio template.
-- **Pinned visual reference (user-supplied):** Oil-painted sunlit highland landscape with sea of clouds, layered blue-slate mountains, golden-ochre meadow, serene expansive atmosphere, restrained dark-bark cherry-blossom framing (balanced, architectural, never overly feminine), plus its matching golden-hour twilight/dusk state (sunset glow, lit village windows, warm glowing lantern). Explicitly ignore all cartoon mascots and wine/sandal picnic elements from the references. Archived at `.impeccable/reference/user-oil-landscape-ref.jpg` and `.impeccable/reference/user-oil-dusk-ref.jpg`.
+- **Display name:** Eduardo Valenzuela (consistent with GitHub `EduardoVal3` and LinkedIn `eduardo-valenzuela-m`; full legal name on CV is Elmer Eduardo Valenzuela Mejía, La Paz, Honduras / UNAH).
+- **Languages:** Spanish (native) · English (B1).
+- **No personal portrait photo (faceless POV vignette instead):** Represented through the sunlit/twilight highland lookout painting with open laptop, coffee mug, and camp lantern.
+- **Originality bar:** Must feel unmistakable, editorial, and custom-crafted—never a generic portfolio template.
 
 ## Evidence on Hand
 
-- `cv.md` and `CV_Elmer_Valenzuela_.pdf` (source of truth for profile, education at UNAH Comayagua 2023–Present, certifications, technical stack, and 4 real projects):
-  1. **eSports Platform** — Full-Stack platform (Next.js, NestJS, TypeScript, Docker Compose, Azure deploy config, Oracle transactional DB with PL/SQL packages, audit triggers, views, rollback scripts).
-  2. **Aventura Web de Exploración y Criaturas (ISC-305)** — React web game with REST API, PostgreSQL persistence, React Hook Form + Zod, Open5e normalized catalog (30 creatures), unit & E2E tests, branch/PR phased workflow.
-  3. **Sistema de Plan de Estudios** — Individual academic tracking platform built for university authorities presentation; zero-cost cloud architecture (Frontend, API, and DB on a single Oracle Cloud VM).
-  4. **DW_ESPORTS** — End-to-end Corporate Data Warehouse integrating 4 heterogeneous sources (Oracle, SQL Server, Excel, MongoDB), 4 datamarts, SSIS ETL, SSAS OLAP cubes, Power BI executive dashboards, and SSRS corporate reporting.
-- **Absences not to fabricate:** Live production URLs, individual repository URLs (beyond `github.com/EduardoVal3`), project screenshots (none supplied yet), user metrics, or client testimonials.
+- `docs/proyectos.md` and `cv.md` (sources of truth for profile, education at UNAH Comayagua 2023–Present, Udemy certifications, technical stack, and 4 audited projects):
+  1. **RutaUV** — Academic planning & graduation forecasting monorepo (`Next.js 15`, `React 19`, `NestJS 11`, `Prisma 6`, `PostgreSQL 17`, `Zod`, `Docker`; 10 curated curricula, 130+ automated tests; live at `rutauv.pages.dev`, private repo).
+  2. **GrammaLab** — Interactive formal grammars & automata lab (`React 19`, `Vite 8`, `Tailwind CSS v4`, `React Flow`, `NestJS 11`, `Prisma 6`, `PostgreSQL 17`; DFA/PDA/CYK deterministic engine + AI pedagogical tutor with deterministic fallback, 196 automated tests; live at `grammalab.pages.dev`, public repo `EduardoVal3/grammalab`).
+  3. **Aethelgard** — Turn-based tactical web RPG with server-authoritative engine (`React 19`, `Vite 8`, `NestJS 10`, `Prisma 6`, `PostgreSQL 17`, `Kong 3.9.5`, `Docker`; 44 REST routes, 51 combat effects, 30 normalized Open5e species, 268 automated tests; live at `aethelgardrpg.pages.dev`, public repo `EduardoVal3/aventura-web-criaturas`).
+  4. **DW_ESPORTS** — Corporate Data Warehouse & Business Intelligence suite (`SQL Server`, `Oracle`, `MongoDB`, `Node.js`, `SSIS`, `SSAS OLAP`, `Power BI`, `SSRS`; 4 heterogeneous sources, 6 SSIS ETL packages with SCD Type 2, 4 star-schema datamarts, 4 OLAP cubes, 4 Power BI dashboards + SSRS reports; public repo `EduardoVal3/esports-data-warehouse-bi`).
+- **Absences not to fabricate:** Project screenshots (slots ready via `previewImage`; until added, each project renders an audited architectural spec plate), user counts, or testimonials.
 
 ## Product Principles
 
-1. **Systems proof over buzzwords:** Show architecture layers, real technical decisions, and full-stack depth instead of skill-bar percentages or empty claims.
-2. **Immediate signal on any screen:** A recruiter on a phone or desktop grasps Eduardo's positioning, real work, and contact/CV path within seconds.
-3. **Crafted restraint in motion and effects:** Custom visual effects serve identity and spatial feedback, never obscure content, and degrade gracefully under `prefers-reduced-motion`.
-4. **Effortless maintainability:** Project entries and bilingual copy live in clean, typed data modules so adding new GitHub projects takes minutes.
+1. **Systems proof over buzzwords:** Show concise problem framing, real architecture layers, verifiable tests/endpoints, and live demos instead of skill bars or filler text.
+2. **Immediate signal on any screen:** A recruiter on mobile or desktop grasps Eduardo's positioning, core stack, and 4 real systems within seconds.
+3. **Crafted restraint in motion and effects:** Motion serves hierarchy and feedback, never obscures content, and degrades cleanly under `prefers-reduced-motion`.
+4. **Effortless maintainability:** Project entries and bilingual copy live in typed data modules so adding screenshots or new GitHub projects takes minutes.
 
 ## Accessibility & Inclusion
 
-- Strict support for `prefers-reduced-motion: reduce` (disabling/simplifying custom canvas/shader and motion choreography while keeping full polish).
-- High readability, semantic HTML, full keyboard navigation, and accessible focus states across both languages and viewports.
+- Strict support for `prefers-reduced-motion: reduce`.
+- High readability (≥4.5:1 contrast in Day and Dusk), semantic HTML, full keyboard navigation, and visible focus states across both languages and viewports.
