@@ -129,6 +129,15 @@ function verifyHomography(quad) {
 verifyHomography([[0.8285, 0.7435], [0.9015, 0.7185], [0.9145, 0.8095], [0.8415, 0.8400]]);
 verifyHomography([[0.646, 0.720], [0.799, 0.697], [0.822, 0.780], [0.672, 0.811]]);
 
+// 5. Guardas de rendimiento del hero WebGL2 y compositor CSS (evita regresiones de lag)
+const cssSrc = fs.readFileSync(path.join(root, 'src/styles/index.css'), 'utf8');
+assert.ok(!cssSrc.includes('feTurbulence'), 'SVG feTurbulence filter regressed into src/styles/index.css');
+const stageSrc = fs.readFileSync(path.join(root, 'src/components/LivingHeroStage.tsx'), 'utf8');
+assert.ok(stageSrc.includes('<picture>'), 'Single <picture> LCP fallback missing in LivingHeroStage.tsx');
+assert.ok(stageSrc.includes('texSubImage2D'), 'GPU texSubImage2D upload optimization missing in LivingHeroStage.tsx');
+const shaderSrc = fs.readFileSync(path.join(root, 'src/components/heroShaders.ts'), 'utf8');
+assert.ok(shaderSrc.includes('uNoise') && shaderSrc.includes('uTreeBounds'), 'Shader LUT or early-discard bounds missing in heroShaders.ts');
+
 console.log(
-  `OK: ${requiredFiles.length} assets verified, ${esMatches.length} ES/EN bilingual pairs balanced, 4 audited projects & URLs present, homography 3x3 exact, privacy & content guards passed.`
+  `OK: ${requiredFiles.length} assets verified, ${esMatches.length} ES/EN bilingual pairs balanced, 4 audited projects & URLs present, homography 3x3 exact, perf guards & privacy checks passed.`
 );

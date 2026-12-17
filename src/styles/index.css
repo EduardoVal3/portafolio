@@ -60,8 +60,8 @@
   --font-sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
   --topbar-h: clamp(46px, 8.07vw, 62px);
 
-  /* Grano sutil de lienzo al óleo en SVG inline (0 peticiones extra) */
-  --canvas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  /* Grano sutil de lienzo al óleo pre-rasterizado en PNG indexado 80×80 (sin filtros SVG en scroll) */
+  --canvas-grain: url("data:image/png;base64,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");
 
   /* Muestreado exactamente del borde inferior de hero-landscape-plate y desktop-day */
   --surface-ground: #efe8dc;
@@ -210,10 +210,13 @@ footer[id] {
   height: var(--topbar-h);
   background-color: var(--topbar-bg);
   background-image: var(--canvas-grain);
+  background-size: 80px 80px;
   border-bottom: 1px solid var(--topbar-border);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(6px);
   box-shadow: 0 4px 18px rgba(12, 18, 26, 0.22);
   color: var(--topbar-ink);
+  contain: layout style;
+  transform: translateZ(0);
   transition: background-color 550ms ease, border-color 550ms ease;
 }
 
@@ -224,21 +227,24 @@ footer[id] {
 /* Fondo único y continuo de toda la página (envuelve header + main + footer) para eliminar cualquier costura */
 .page-canvas {
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
   width: 100%;
   background-color: var(--surface-ground);
   transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Fijo al viewport (1× pantalla en vez de capa de 5000px) para evitar re-rasterizado y blend gigante al hacer scroll */
 .page-canvas::before {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  contain: strict;
   background-image: var(--linen-plate-url), var(--canvas-grain);
   background-repeat: repeat, repeat;
-  background-size: 308px 220px, 140px 140px;
+  background-size: 308px 220px, 80px 80px;
   opacity: var(--linen-opacity);
   mix-blend-mode: multiply;
   transition: opacity 650ms ease;
@@ -246,7 +252,7 @@ footer[id] {
 
 [data-theme="dusk"] .page-canvas::before {
   background-image: var(--canvas-grain);
-  background-size: 140px 140px;
+  background-size: 80px 80px;
   opacity: 0.34;
   mix-blend-mode: soft-light;
 }
@@ -393,12 +399,15 @@ footer[id] {
   border: 1.5px solid var(--btn-secondary-border);
   border-radius: 0.5rem;
   box-shadow: var(--shadow-painterly), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(42, 54, 68, 0.12);
-  backdrop-filter: blur(4px);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 300ms ease,
     border-color 300ms ease,
     box-shadow 260ms ease;
   cursor: pointer;
+}
+
+.mirador-stage .btn-painterly-secondary {
+  backdrop-filter: blur(4px);
 }
 
 .btn-painterly-secondary:hover {
@@ -455,6 +464,7 @@ footer[id] {
   aspect-ratio: 768 / 998;
   overflow: hidden;
   background-color: transparent;
+  contain: layout paint style;
 }
 
 .mirador-headline {
@@ -647,11 +657,11 @@ footer[id] {
   object-position: top;
   transform: translateY(0);
   transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .spec-plate-media:hover .preview-scroll-img,
 .spec-plate-media:focus-visible .preview-scroll-img {
+  will-change: transform;
   transform: translateY(min(0px, calc(100cqh - 100%)));
   transition: transform var(--preview-scroll-duration, 5.2s) cubic-bezier(0.25, 0.08, 0.25, 1);
 }
@@ -747,6 +757,16 @@ footer[id] {
   background-color: var(--surface-footer);
   border-top: 2px solid var(--accent-brass);
   transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 500ms ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100px;
+}
+
+/* Aislamiento de renderizado para secciones fuera del viewport inicial (evita layout/paint al animar el hero) */
+#sistemas,
+#formacion,
+#contacto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* Scrollbar sutil integrado al tema */

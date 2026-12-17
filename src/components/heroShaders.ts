@@ -28,6 +28,23 @@ export interface PlateCalibration {
   // Anclaje coverUv [ax, ay] y punto de inicio del fundido pictórico inferior
   coverAnchor: readonly [number, number];
   bottomFadeStart: number;
+  // Cajas delimitadoras acolchadas [xMin, yMin, xMax, yMax] para descartar temprano en FG_FS
+  treeBounds: readonly [number, number, number, number];
+  frontBounds: readonly [number, number, number, number];
+}
+
+/**
+ * Genera una textura repetible R8 de 256×256 con ruido determinístico para muestreo bilineal en GPU.
+ * Reemplaza 16 evaluaciones sin() por cada fbm() con 4 lecturas de textura cacheadas en L1.
+ */
+export function createNoiseLutData(size = 256): Uint8Array {
+  const data = new Uint8Array(size * size);
+  let seed = 1337;
+  for (let i = 0; i < data.length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    data[i] = Math.floor(((seed - 1) / 2147483646) * 256);
+  }
+  return data;
 }
 
 /**
@@ -71,19 +88,20 @@ export function computeQuadToUnitHomography(quad: QuadCorners): Float32Array {
 }
 
 const NOISE_GLSL = `
+uniform sampler2D uNoise;
+
 float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
+// Ruido de valor cúbico equivalente al procedural usando filtrado bilineal por hardware sobre LUT R8 256×256
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+  return texture(uNoise, (i + u + 0.5) * (1.0 / 256.0)).r;
 }
 
 float fbm(vec2 p) {
@@ -144,9 +162,8 @@ uniform float uMode;
 uniform float uTime;
 uniform float uStill;
 uniform float uMobileBoost;
+uniform float uFlick;
 uniform vec2 uCam;
-uniform vec2 uTreeShift;
-uniform vec2 uPicnicShift;
 uniform vec2 uBreezePos;
 uniform vec2 uBreezeVel;
 uniform vec2 uCanvasSize;
@@ -212,55 +229,81 @@ void main() {
   vec2 d = vec2(0.0);
 
   if (motion > 0.01) {
-    // 1. Movimiento orgánico del pasto (ráfagas viajeras + balanceo + temblor FBM; más expresivo en móvil)
-    float gust = 0.55 + 0.45 * sin(t * 0.48 - q.x * 3.2) * sin(t * 0.19 + 1.3);
-    float tremble = fbm(q * 34.0 + vec2(t * 1.05, t * 0.55)) - 0.5;
-    vec2 grassSway = vec2(
-      sin(t * 1.35 + q.y * 22.0 + q.x * 8.0) * 0.0022 * gust + tremble * 0.0020,
-      tremble * 0.0011 + cos(t * 1.15 + q.x * 18.0) * 0.0007 * gust
-    ) * uMobileBoost;
+    // 1. Movimiento orgánico del pasto + brisa del cursor: solo en píxeles con máscara de pradera (L.g > 0)
+    if (L.g > 0.004) {
+      float gust = 0.55 + 0.45 * sin(t * 0.48 - q.x * 3.2) * sin(t * 0.19 + 1.3);
+      float tremble = fbm(q * 34.0 + vec2(t * 1.05, t * 0.55)) - 0.5;
+      vec2 grassSway = vec2(
+        sin(t * 1.35 + q.y * 22.0 + q.x * 8.0) * 0.0022 * gust + tremble * 0.0020,
+        tremble * 0.0011 + cos(t * 1.15 + q.x * 18.0) * 0.0007 * gust
+      ) * uMobileBoost;
 
-    // 2. Brisa direccional sutil al paso del cursor o toque sobre la pradera (sin efecto de onda/gota)
-    vec2 toCursor = vec2((b.x - uBreezePos.x) * uAspect, b.y - uBreezePos.y);
-    float cursorMask = exp(-dot(toCursor, toCursor) * mix(24.0, 14.0, clamp(uMobileBoost - 1.0, 0.0, 1.0)));
-    vec2 cursorBreeze = vec2(
-      -uBreezeVel.x * 0.013,
-      -uBreezeVel.y * 0.005 - abs(uBreezeVel.x) * 0.0025
-    ) * cursorMask * uMobileBoost;
+      vec2 toCursor = vec2((b.x - uBreezePos.x) * uAspect, b.y - uBreezePos.y);
+      float cursorMask = exp(-dot(toCursor, toCursor) * mix(24.0, 14.0, clamp(uMobileBoost - 1.0, 0.0, 1.0)));
+      vec2 cursorBreeze = vec2(
+        -uBreezeVel.x * 0.013,
+        -uBreezeVel.y * 0.005 - abs(uBreezeVel.x) * 0.0025
+      ) * cursorMask * uMobileBoost;
 
-    d += L.g * (0.45 + depth) * (grassSway + cursorBreeze);
+      d += L.g * (0.45 + depth) * (grassSway + cursorBreeze);
+    }
 
-    // 3. Deriva lenta y contemplativa del mar de nubes/niebla del valle (similar a Impeccable) y brisa en el cielo alto
-    float c1 = fbm(q * 2.8 + vec2(-t * 0.028, t * 0.007)) - 0.5;
-    float c2 = fbm(q * 6.5 + vec2(-t * 0.042, 0.0)) - 0.5;
-    d += L.r * vec2((c1 * 0.015 + c2 * 0.005) / uAspect, c1 * 0.0045);
+    // 2. Deriva lenta del mar de nubes del valle: solo donde L.r > 0
+    if (L.r > 0.004) {
+      float c1 = fbm(q * 2.8 + vec2(-t * 0.028, t * 0.007)) - 0.5;
+      float c2 = fbm(q * 6.5 + vec2(-t * 0.042, 0.0)) - 0.5;
+      d += L.r * vec2((c1 * 0.015 + c2 * 0.005) / uAspect, c1 * 0.0045);
+    }
 
-    float skyDrift = fbm(q * 2.1 + vec2(-t * 0.045, 0.0)) - 0.5;
-    d += L.b * vec2(skyDrift * 0.0055 / uAspect, skyDrift * 0.0016);
+    // 3. Brisa en cielo alto: solo donde L.b > 0
+    if (L.b > 0.004) {
+      float skyDrift = fbm(q * 2.1 + vec2(-t * 0.045, 0.0)) - 0.5;
+      d += L.b * vec2(skyDrift * 0.0055 / uAspect, skyDrift * 0.0016);
+    }
   }
 
   vec2 uvSample = clamp(b + d * motion, vec2(0.001), vec2(0.999));
-  vec3 dayCol = texture(uBackDay, uvSample).rgb;
-  vec3 eveCol = texture(uBackDusk, uvSample).rgb;
-  vec3 col = mix(dayCol, eveCol, uMode);
+  vec3 dayCol = vec3(0.0);
+  vec3 eveCol = vec3(0.0);
+  vec3 col;
+  // En estado estable (Día o Atardecer) muestreamos una sola textura de fondo en vez de ambas
+  if (uMode <= 0.001) {
+    dayCol = texture(uBackDay, uvSample).rgb;
+    col = dayCol;
+  } else if (uMode >= 0.999) {
+    eveCol = texture(uBackDusk, uvSample).rgb;
+    col = eveCol;
+  } else {
+    dayCol = texture(uBackDay, uvSample).rgb;
+    eveCol = texture(uBackDusk, uvSample).rgb;
+    col = mix(dayCol, eveCol, uMode);
+  }
 
-  // 4. Dos bandas de nubes pintadas al óleo: niebla del valle muy pausada y nubes altas más fluidas
-  vec4 valleyCloud = cloudDeck(b, 0.455, 0.068, 0.36, 0.0055, 1.3, t);
-  vec3 valleyDay = valleyCloud.rgb * vec3(1.03, 1.01, 0.98) + vec3(0.02, 0.015, 0.0);
-  vec3 valleyDusk = valleyCloud.rgb * vec3(0.84, 0.60, 0.66) + vec3(0.07, 0.03, 0.05);
-  vec3 valleyTint = mix(valleyDay, valleyDusk, uMode);
-  col = mix(col, valleyTint, valleyCloud.a * L.r * 0.78);
+  // 4. Dos bandas de nubes pintadas al óleo: evaluadas estrictamente en su franja vertical y máscara
+  if (L.r > 0.004 && b.y > 0.32 && b.y < 0.60) {
+    vec4 valleyCloud = cloudDeck(b, 0.455, 0.068, 0.36, 0.0055, 1.3, t);
+    if (valleyCloud.a > 0.001) {
+      vec3 valleyDay = valleyCloud.rgb * vec3(1.03, 1.01, 0.98) + vec3(0.02, 0.015, 0.0);
+      vec3 valleyDusk = valleyCloud.rgb * vec3(0.84, 0.60, 0.66) + vec3(0.07, 0.03, 0.05);
+      vec3 valleyTint = mix(valleyDay, valleyDusk, uMode);
+      col = mix(col, valleyTint, valleyCloud.a * L.r * 0.78);
+    }
+  }
 
   // Cielo superior: nubes pintadas avanzando por todo el cielo (más sutiles detrás del título izquierdo)
-  float textProtect = mix(0.40, 0.82, smoothstep(0.18, 0.56, b.x));
-  vec4 highCloud = cloudDeck(b, 0.195, 0.095, 0.42, 0.0115, 7.9, t);
-  vec3 highDay = highCloud.rgb * vec3(1.05, 1.04, 1.01) + vec3(0.02, 0.02, 0.02);
-  vec3 highDusk = highCloud.rgb * vec3(0.94, 0.60, 0.50) + vec3(0.09, 0.03, 0.03);
-  vec3 highTint = mix(highDay, highDusk, uMode);
-  col = mix(col, highTint, highCloud.a * L.b * textProtect * mix(0.82, 0.68, uMode));
+  if (L.b > 0.004 && b.y < 0.38) {
+    vec4 highCloud = cloudDeck(b, 0.195, 0.095, 0.42, 0.0115, 7.9, t);
+    if (highCloud.a > 0.001) {
+      float textProtect = mix(0.40, 0.82, smoothstep(0.18, 0.56, b.x));
+      vec3 highDay = highCloud.rgb * vec3(1.05, 1.04, 1.01) + vec3(0.02, 0.02, 0.02);
+      vec3 highDusk = highCloud.rgb * vec3(0.94, 0.60, 0.50) + vec3(0.09, 0.03, 0.03);
+      vec3 highTint = mix(highDay, highDusk, uMode);
+      col = mix(col, highTint, highCloud.a * L.b * textProtect * mix(0.82, 0.68, uMode));
+    }
+  }
 
-  // 5. Sombras de nubes rodando suavemente sobre la pradera dorada
-  if (motion > 0.01) {
+  // 5. Sombras de nubes rodando suavemente sobre la pradera dorada (solo donde L.g > 0)
+  if (motion > 0.01 && L.g > 0.004) {
     float shade = fbm(q * 1.7 + vec2(-t * 0.035, t * 0.010)) - 0.5;
     col *= 1.0 + L.g * shade * mix(0.20, 0.10, uMode);
     col += L.g * max(shade, 0.0) * vec3(0.048, 0.034, 0.0) * (1.0 - uMode);
@@ -268,25 +311,36 @@ void main() {
 
   // 6. Destellos y leve oleaje restringidos estrictamente al agua turquesa de la bahía (cero sangrado en cerros o nubes)
   vec2 bayDelta = (b - uBay.xy) / max(uBay.zw, vec2(0.001));
-  float inBay = 1.0 - smoothstep(0.55, 1.0, dot(bayDelta, bayDelta));
-  float lumDay = dot(dayCol, vec3(0.299, 0.587, 0.114));
-  float tealChroma = min(dayCol.g - dayCol.r, dayCol.b - dayCol.r);
-  float waterMask = smoothstep(0.038, 0.125, tealChroma)
-                  * smoothstep(0.36, 0.50, lumDay)
-                  * (1.0 - smoothstep(0.77, 0.88, lumDay));
-  float bayWeight = inBay * waterMask;
-  if (bayWeight > 0.005) {
-    // Ondulación horizontal mínima sobre el agua turquesa
-    float wave = sin(b.y * 340.0 + t * 2.2 + b.x * 40.0) * 0.0006 * motion * bayWeight;
-    vec3 rippledDay = texture(uBackDay, clamp(uvSample + vec2(wave, 0.0), vec2(0.001), vec2(0.999))).rgb;
-    vec3 rippledEve = texture(uBackDusk, clamp(uvSample + vec2(wave, 0.0), vec2(0.001), vec2(0.999))).rgb;
-    col = mix(col, mix(rippledDay, rippledEve, uMode), bayWeight * 0.85);
+  float bayR2 = dot(bayDelta, bayDelta);
+  if (bayR2 < 1.0) {
+    float inBay = 1.0 - smoothstep(0.55, 1.0, bayR2);
+    vec3 refDay = uMode >= 0.999 ? texture(uBackDay, uvSample).rgb : dayCol;
+    float lumDay = dot(refDay, vec3(0.299, 0.587, 0.114));
+    float tealChroma = min(refDay.g - refDay.r, refDay.b - refDay.r);
+    float waterMask = smoothstep(0.038, 0.125, tealChroma)
+                    * smoothstep(0.36, 0.50, lumDay)
+                    * (1.0 - smoothstep(0.77, 0.88, lumDay));
+    float bayWeight = inBay * waterMask;
+    if (bayWeight > 0.005) {
+      // Ondulación horizontal mínima sobre el agua turquesa
+      float wave = sin(b.y * 340.0 + t * 2.2 + b.x * 40.0) * 0.0006 * motion * bayWeight;
+      vec2 ripUv = clamp(uvSample + vec2(wave, 0.0), vec2(0.001), vec2(0.999));
+      vec3 ripCol;
+      if (uMode <= 0.001) {
+        ripCol = texture(uBackDay, ripUv).rgb;
+      } else if (uMode >= 0.999) {
+        ripCol = texture(uBackDusk, ripUv).rgb;
+      } else {
+        ripCol = mix(texture(uBackDay, ripUv).rgb, texture(uBackDusk, ripUv).rgb, uMode);
+      }
+      col = mix(col, ripCol, bayWeight * 0.85);
 
-    float g1 = noise(vec2(b.x * 240.0 + t * 0.95, b.y * 860.0 - t * 0.55));
-    float g2 = noise(vec2(b.x * 130.0 - t * 0.72, b.y * 410.0 + t * 0.35));
-    float glint = smoothstep(0.52, 0.82, g1 * g2 * 1.48) * mix(0.35, 1.0, motion);
-    vec3 glintTint = mix(vec3(0.55, 0.55, 0.46), vec3(0.45, 0.32, 0.25), uMode);
-    col += glintTint * glint * bayWeight * 0.58;
+      float g1 = noise(vec2(b.x * 240.0 + t * 0.95, b.y * 860.0 - t * 0.55));
+      float g2 = noise(vec2(b.x * 130.0 - t * 0.72, b.y * 410.0 + t * 0.35));
+      float glint = smoothstep(0.52, 0.82, g1 * g2 * 1.48) * mix(0.35, 1.0, motion);
+      vec3 glintTint = mix(vec3(0.55, 0.55, 0.46), vec3(0.45, 0.32, 0.25), uMode);
+      col += glintTint * glint * bayWeight * 0.58;
+    }
   }
 
   // 7. Efectos luminosos de Atardecer (suavizados continuamente con uMode)
@@ -294,9 +348,11 @@ void main() {
     // 7a. Halo respirante del sol poniente
     vec2 sunD = vec2((b.x - uSun.x) * uAspect, b.y - uSun.y);
     float sunR2 = dot(sunD, sunD);
-    float sunBreath = 0.75 + 0.25 * sin(t * 0.55) * motion;
-    float sunHalo = (exp(-sunR2 / 0.0045) * 0.14 + exp(-sunR2 / 0.06) * 0.038) * sunBreath;
-    col += vec3(1.0, 0.62, 0.28) * sunHalo * uMode;
+    if (sunR2 < 0.45) {
+      float sunBreath = 0.75 + 0.25 * sin(t * 0.55) * motion;
+      float sunHalo = (exp(-sunR2 / 0.0045) * 0.14 + exp(-sunR2 / 0.06) * 0.038) * sunBreath;
+      col += vec3(1.0, 0.62, 0.28) * sunHalo * uMode;
+    }
 
     // 7b. Ventanas del pueblo parpadeando individualmente en cuadrícula fina
     float inVillage = step(uVillage.x, b.x) * step(b.x, uVillage.z)
@@ -312,20 +368,25 @@ void main() {
 
     // 7c. Faro costero: haz rotatorio + destello especular de lente
     vec2 lp = vec2((b.x - uLighthouse.x) * uAspect, b.y - uLighthouse.y);
-    float th = t * 0.68 * motion + 0.4;
-    float sweepDir = sin(th);
-    float side = step(0.0, lp.x * sweepDir);
     float distX = abs(lp.x);
-    float coneWidth = 0.002 + 0.055 * distX;
-    float beam = side * exp(-pow(lp.y / coneWidth, 2.0)) * exp(-distX * 6.5) * abs(sweepDir);
-    float flash = pow(max(cos(th), 0.0), 10.0) * exp(-dot(lp, lp) / 0.00018);
-    float core = exp(-dot(lp, lp) / 0.00008) * 0.35;
-    col += vec3(1.0, 0.92, 0.72) * (beam * 0.26 + flash * 0.72 + core) * uMode;
+    if (distX < 0.85 && abs(lp.y) < 0.24) {
+      float th = t * 0.68 * motion + 0.4;
+      float sweepDir = sin(th);
+      float side = step(0.0, lp.x * sweepDir);
+      float coneWidth = 0.002 + 0.055 * distX;
+      float beam = side * exp(-pow(lp.y / coneWidth, 2.0)) * exp(-distX * 6.5) * abs(sweepDir);
+      float lpR2 = dot(lp, lp);
+      float flash = pow(max(cos(th), 0.0), 10.0) * exp(-lpR2 / 0.00018);
+      float core = exp(-lpR2 / 0.00008) * 0.35;
+      col += vec3(1.0, 0.92, 0.72) * (beam * 0.26 + flash * 0.72 + core) * uMode;
+    }
 
-    // 7d. Baño cálido parpadeante del farol proyectado sobre la pradera cercana
-    float flick = 0.5 + 0.5 * sin(t * 7.0 + 1.3) * sin(t * 4.3) + (noise(vec2(t * 3.0, 2.0)) - 0.5);
+    // 7d. Baño cálido parpadeante del farol proyectado sobre la pradera cercana (uFlick precomputado en CPU)
     vec2 lan = (b - uLantern) / vec2(0.19, 0.12);
-    col *= 1.0 + uMode * exp(-dot(lan, lan) * 1.6) * ((flick * 0.20 - 0.04) * motion + 0.06);
+    float lanR2 = dot(lan, lan);
+    if (lanR2 < 4.5) {
+      col *= 1.0 + uMode * exp(-lanR2 * 1.6) * ((uFlick * 0.20 - 0.04) * motion + 0.06);
+    }
   }
 
   outColor = vec4(col, 1.0);
@@ -348,6 +409,7 @@ uniform float uMode;
 uniform float uTime;
 uniform float uStill;
 uniform float uMobileBoost;
+uniform float uFlick;
 uniform vec2 uCam;
 uniform vec2 uTreeShift;
 uniform vec2 uPicnicShift;
@@ -359,120 +421,166 @@ uniform vec2 uAnchor;
 uniform float uOverscan;
 uniform vec2 uMugRim;
 uniform vec2 uLantern;
+uniform vec4 uTreeBounds;
+uniform vec4 uFrontBounds;
 uniform float uAspect;
 
 ${NOISE_GLSL}
 
 void main() {
-  float t = uTime;
-  float motion = 1.0 - uStill;
   vec2 b0 = coverUv(vUv, uCanvasSize, uTexSize, uAnchor, uOverscan);
 
+  // Descarte temprano fuera de la rama de cerezo y del primer plano (~65-75% del lienzo vacío)
+  bool inTree = b0.x >= uTreeBounds.x && b0.x <= uTreeBounds.z
+             && b0.y >= uTreeBounds.y && b0.y <= uTreeBounds.w;
+  bool inFront = b0.x >= uFrontBounds.x && b0.x <= uFrontBounds.z
+              && b0.y >= uFrontBounds.y && b0.y <= uFrontBounds.w;
+  if (!inTree && !inFront) discard;
+
+  float t = uTime;
+  float motion = 1.0 - uStill;
+
+  vec3 treeCol = vec3(0.0);
+  float treeAlpha = 0.0;
+
   // --- A. Rama de cerezo en esquina superior derecha (paralaje 0.85 + anclaje suave en el borde derecho) ---
-  float treePin = 1.0 - smoothstep(0.92, 1.0, b0.x);
-  vec2 treeDelta = uTreeShift * mix(0.22, 1.0, treePin);
-  vec2 bt = clamp(b0 + uCam * 0.85 + treeDelta, vec2(0.002), vec2(0.998));
-  vec2 qt = vec2(bt.x * uAspect, bt.y);
-  float gust = 0.55 + 0.45 * sin(t * 0.42 - qt.x * 3.2) * sin(t * 0.17 + 1.3);
-  float reach = clamp((1.02 - bt.x) * 1.65, 0.10, 1.0);
-  float tremble = fbm(qt * 26.0 + vec2(t * 0.8, t * 0.45)) - 0.5;
+  if (inTree) {
+    float treePin = 1.0 - smoothstep(0.92, 1.0, b0.x);
+    vec2 treeDelta = uTreeShift * mix(0.22, 1.0, treePin);
+    vec2 bt = clamp(b0 + uCam * 0.85 + treeDelta, vec2(0.002), vec2(0.998));
+    vec2 qt = vec2(bt.x * uAspect, bt.y);
+    vec2 uvTree = bt;
 
-  // Respuesta sutil de las puntas de la rama al paso del cursor o toque
-  vec2 toCurTree = vec2((bt.x - uBreezePos.x) * uAspect, bt.y - uBreezePos.y);
-  float treeCur = exp(-dot(toCurTree, toCurTree) * 16.0);
+    if (motion > 0.01) {
+      float gust = 0.55 + 0.45 * sin(t * 0.42 - qt.x * 3.2) * sin(t * 0.17 + 1.3);
+      float reach = clamp((1.02 - bt.x) * 1.65, 0.10, 1.0);
+      float tremble = fbm(qt * 26.0 + vec2(t * 0.8, t * 0.45)) - 0.5;
 
-  vec2 dt = reach * motion * uMobileBoost * vec2(
-    sin(t * 0.95 + qt.x * 5.0) * 0.0028 * gust + tremble * 0.0020 - uBreezeVel.x * 0.010 * treeCur,
-    cos(t * 0.75 + qt.x * 4.0) * 0.0024 * gust + tremble * 0.0014 - uBreezeVel.y * 0.0045 * treeCur
-  );
-  vec2 uvTree = clamp(bt + vec2(dt.x / uAspect, dt.y), vec2(0.001), vec2(0.999));
-  float treeAlpha = texture(uMattes, uvTree).g;
-  vec3 treeCol = mix(texture(uFrontDay, uvTree).rgb, texture(uFrontDusk, uvTree).rgb, uMode);
-  // Luz solar filtrándose suavemente por las flores
-  treeCol *= 1.0 + (fbm(qt * 6.0 + vec2(t * 0.11, -t * 0.07)) - 0.5) * 0.12 * motion;
+      vec2 toCurTree = vec2((bt.x - uBreezePos.x) * uAspect, bt.y - uBreezePos.y);
+      float treeCur = exp(-dot(toCurTree, toCurTree) * 16.0);
 
-  // --- B. Primer plano sólido (botines, portátil, taza y farol al 100% de 2.5D; borde inferior de pincelada anclado al lienzo) ---
-  float bottomPin = 1.0 - smoothstep(0.875, 0.955, b0.y);
-  vec2 picnicDelta = vec2(uPicnicShift.x * mix(0.35, 1.0, bottomPin), uPicnicShift.y * bottomPin);
-  vec2 bf = clamp(b0 + uCam * 1.0 + picnicDelta, vec2(0.002), vec2(0.998));
-  vec3 matF = texture(uMattes, bf).rgb;
-  float frontAlpha = matF.r;
-  vec3 frontDay = texture(uFrontDay, bf).rgb;
-  vec3 frontDusk = texture(uFrontDusk, bf).rgb;
-  vec3 frontCol = mix(frontDay, frontDusk, uMode);
-
-  // --- C. Proyección 3×3 en perspectiva de la pantalla viva del portátil + resplandor sobre el teclado ---
-  vec3 lp = uLapH * vec3(bf, 1.0);
-  vec2 su = lp.xy / max(lp.z, 1e-5);
-  float edgeDist = min(min(su.x, 1.0 - su.x), min(su.y, 1.0 - su.y));
-
-  if (edgeDist > -0.04 && frontAlpha > 0.2) {
-    // Interior de la pantalla con máscara suave anti-aliasing en el bisel
-    float inside = smoothstep(-0.004, 0.012, edgeDist);
-    if (inside > 0.001) {
-      vec2 clampedSu = clamp(su, 0.0, 1.0);
-      vec3 scr = texture(uScreen, clampedSu).rgb;
-      vec3 bloom = textureLod(uScreen, clampedSu, 3.2).rgb;
-
-      // Transferir micro-textura de pincelada del plate sobre la pantalla para integración pictórica real
-      vec2 px = 2.5 / uTexSize;
-      vec3 blurPlate = (
-        texture(uFrontDay, bf + vec2(px.x, 0.0)).rgb +
-        texture(uFrontDay, bf - vec2(px.x, 0.0)).rgb +
-        texture(uFrontDay, bf + vec2(0.0, px.y)).rgb +
-        texture(uFrontDay, bf - vec2(0.0, px.y)).rgb
-      ) * 0.25;
-      vec3 highPass = (frontDay - blurPlate) * 0.35;
-
-      // Viñeteado sutil fuera de eje + reflejo diagonal de vidrio
-      vec2 centerD = clampedSu - 0.5;
-      float vig = 1.0 - dot(centerD, centerD) * 0.38;
-      float sheen = smoothstep(0.15, 0.95, 1.0 - abs(clampedSu.x * 0.85 + clampedSu.y * 0.45 - 0.42)) * mix(0.055, 0.028, uMode);
-
-      // En Atardecer la pantalla brilla un poco más respecto al entorno crepuscular
-      vec3 litScreen = (pow(max(scr, vec3(0.0)), vec3(1.12)) * mix(0.88, 1.05, uMode) + bloom * mix(0.10, 0.36, uMode)) * vig;
-      litScreen += vec3(0.75, 0.82, 0.95) * sheen + highPass;
-      frontCol = mix(frontCol, clamp(litScreen, 0.0, 1.0), inside);
+      vec2 dt = reach * uMobileBoost * vec2(
+        sin(t * 0.95 + qt.x * 5.0) * 0.0028 * gust + tremble * 0.0020 - uBreezeVel.x * 0.010 * treeCur,
+        cos(t * 0.75 + qt.x * 4.0) * 0.0024 * gust + tremble * 0.0014 - uBreezeVel.y * 0.0045 * treeCur
+      );
+      uvTree = clamp(bt + vec2(dt.x / uAspect, dt.y), vec2(0.001), vec2(0.999));
     }
 
-    // Resplandor sutil en el bisel de la pantalla
-    float bezelGlow = smoothstep(-0.04, 0.0, edgeDist) * (1.0 - smoothstep(0.0, 0.015, edgeDist));
-    frontCol += vec3(0.16, 0.24, 0.34) * bezelGlow * mix(0.06, 0.22, uMode);
+    treeAlpha = texture(uMattes, uvTree).g;
+    if (treeAlpha > 0.002) {
+      if (uMode <= 0.001) {
+        treeCol = texture(uFrontDay, uvTree).rgb;
+      } else if (uMode >= 0.999) {
+        treeCol = texture(uFrontDusk, uvTree).rgb;
+      } else {
+        treeCol = mix(texture(uFrontDay, uvTree).rgb, texture(uFrontDusk, uvTree).rgb, uMode);
+      }
+      if (motion > 0.01) {
+        // Luz solar filtrándose suavemente por las flores
+        treeCol *= 1.0 + (fbm(qt * 6.0 + vec2(t * 0.11, -t * 0.07)) - 0.5) * 0.12;
+      }
+    }
   }
 
-  // Resplandor de la pantalla proyectado sobre el teclado y la manta en Atardecer
-  if (su.x > -0.18 && su.x < 1.18 && su.y > 1.0 && su.y < 2.35 && frontAlpha > 0.2) {
-    float kx = smoothstep(-0.18, 0.15, su.x) * smoothstep(1.18, 0.85, su.x);
-    float ky = exp(-(su.y - 1.0) * 2.15);
-    vec3 avgScr = textureLod(uScreen, vec2(clamp(su.x, 0.08, 0.92), 0.78), 4.5).rgb;
-    frontCol += (avgScr + vec3(0.10, 0.15, 0.22)) * kx * ky * mix(0.05, 0.52, uMode);
-  }
-
-  // --- D. Parpadeo cálido del farol sobre el primer plano en Atardecer ---
-  if (uMode > 0.005 && frontAlpha > 0.05) {
-    float flick = 0.5 + 0.5 * sin(t * 7.0 + 1.3) * sin(t * 4.3) + (noise(vec2(t * 3.0, 2.0)) - 0.5);
-    vec2 lan = (bf - uLantern) / vec2(0.14, 0.12);
-    float pool = exp(-dot(lan, lan) * 1.9);
-    frontCol *= 1.0 + uMode * pool * ((flick * 0.22 - 0.04) * motion + 0.05);
-    // Núcleo cálido extra dentro del cristal del farol (canal B de mattes)
-    frontCol += vec3(0.32, 0.20, 0.05) * matF.b * uMode * (0.78 + 0.22 * flick * motion);
-  }
-
-  // --- E. Vapor suave saliendo de la taza de café en coordenadas bloqueadas del plate (jamás se desalinea) ---
+  vec3 frontCol = vec3(0.0);
+  float frontAlpha = 0.0;
   vec3 steamCol = vec3(0.0);
   float steamAlpha = 0.0;
-  if (motion > 0.01) {
-    vec2 rel = vec2((bf.x - uMugRim.x) * uAspect, uMugRim.y - bf.y);
-    if (rel.y > -0.005 && rel.y < 0.115 && abs(rel.x) < 0.055) {
-      float h = clamp(rel.y / 0.105, 0.0, 1.0);
-      float curl = sin(h * 7.5 - t * 1.65) * 0.0065 * h + cos(h * 4.2 - t * 1.1) * 0.004 * h
-                 - uBreezeVel.x * 0.014 * h;
-      float width = 0.0065 + h * 0.017;
-      float envX = exp(-pow((rel.x - curl) / width, 2.0));
-      float envY = smoothstep(0.0, 0.16, h) * (1.0 - smoothstep(0.55, 1.0, h));
-      float wisp = fbm(vec2((rel.x - curl) * 38.0, rel.y * 28.0 - t * 0.95));
-      steamAlpha = envX * envY * smoothstep(0.34, 0.78, wisp) * mix(0.24, 0.34, uMode);
-      steamCol = mix(vec3(0.99, 0.97, 0.93), vec3(0.98, 0.86, 0.68), uMode);
+
+  // --- B-E. Primer plano sólido + pantalla 3×3 + farol + vapor del café ---
+  if (inFront) {
+    float bottomPin = 1.0 - smoothstep(0.875, 0.955, b0.y);
+    vec2 picnicDelta = vec2(uPicnicShift.x * mix(0.35, 1.0, bottomPin), uPicnicShift.y * bottomPin);
+    vec2 bf = clamp(b0 + uCam * 1.0 + picnicDelta, vec2(0.002), vec2(0.998));
+    vec3 matF = texture(uMattes, bf).rgb;
+    frontAlpha = matF.r;
+
+    if (frontAlpha > 0.001) {
+      vec3 frontDay = vec3(0.0);
+      if (uMode <= 0.001) {
+        frontDay = texture(uFrontDay, bf).rgb;
+        frontCol = frontDay;
+      } else if (uMode >= 0.999) {
+        frontCol = texture(uFrontDusk, bf).rgb;
+      } else {
+        frontDay = texture(uFrontDay, bf).rgb;
+        frontCol = mix(frontDay, texture(uFrontDusk, bf).rgb, uMode);
+      }
+
+      // --- C. Proyección 3×3 en perspectiva de la pantalla viva del portátil + resplandor sobre el teclado ---
+      if (frontAlpha > 0.2) {
+        vec3 lp = uLapH * vec3(bf, 1.0);
+        vec2 su = lp.xy / max(lp.z, 1e-5);
+        float edgeDist = min(min(su.x, 1.0 - su.x), min(su.y, 1.0 - su.y));
+
+        if (edgeDist > -0.04) {
+          float inside = smoothstep(-0.004, 0.012, edgeDist);
+          if (inside > 0.001) {
+            vec2 clampedSu = clamp(su, 0.0, 1.0);
+            vec3 scr = texture(uScreen, clampedSu).rgb;
+            vec3 bloom = textureLod(uScreen, clampedSu, 3.2).rgb;
+
+            // Transferir micro-textura de pincelada del plate sobre la pantalla para integración pictórica real
+            vec3 hpRef = uMode >= 0.999 ? texture(uFrontDay, bf).rgb : frontDay;
+            vec2 px = 2.5 / uTexSize;
+            vec3 blurPlate = (
+              texture(uFrontDay, bf + vec2(px.x, 0.0)).rgb +
+              texture(uFrontDay, bf - vec2(px.x, 0.0)).rgb +
+              texture(uFrontDay, bf + vec2(0.0, px.y)).rgb +
+              texture(uFrontDay, bf - vec2(0.0, px.y)).rgb
+            ) * 0.25;
+            vec3 highPass = (hpRef - blurPlate) * 0.35;
+
+            vec2 centerD = clampedSu - 0.5;
+            float vig = 1.0 - dot(centerD, centerD) * 0.38;
+            float sheen = smoothstep(0.15, 0.95, 1.0 - abs(clampedSu.x * 0.85 + clampedSu.y * 0.45 - 0.42)) * mix(0.055, 0.028, uMode);
+
+            vec3 litScreen = (pow(max(scr, vec3(0.0)), vec3(1.12)) * mix(0.88, 1.05, uMode) + bloom * mix(0.10, 0.36, uMode)) * vig;
+            litScreen += vec3(0.75, 0.82, 0.95) * sheen + highPass;
+            frontCol = mix(frontCol, clamp(litScreen, 0.0, 1.0), inside);
+          }
+
+          float bezelGlow = smoothstep(-0.04, 0.0, edgeDist) * (1.0 - smoothstep(0.0, 0.015, edgeDist));
+          frontCol += vec3(0.16, 0.24, 0.34) * bezelGlow * mix(0.06, 0.22, uMode);
+        }
+
+        // Resplandor de la pantalla proyectado sobre el teclado y la manta en Atardecer
+        if (su.x > -0.18 && su.x < 1.18 && su.y > 1.0 && su.y < 2.35) {
+          float kx = smoothstep(-0.18, 0.15, su.x) * smoothstep(1.18, 0.85, su.x);
+          float ky = exp(-(su.y - 1.0) * 2.15);
+          vec3 avgScr = textureLod(uScreen, vec2(clamp(su.x, 0.08, 0.92), 0.78), 4.5).rgb;
+          frontCol += (avgScr + vec3(0.10, 0.15, 0.22)) * kx * ky * mix(0.05, 0.52, uMode);
+        }
+      }
+
+      // --- D. Parpadeo cálido del farol sobre el primer plano en Atardecer ---
+      if (uMode > 0.005 && frontAlpha > 0.05) {
+        vec2 lan = (bf - uLantern) / vec2(0.14, 0.12);
+        float lanR2 = dot(lan, lan);
+        if (lanR2 < 4.5) {
+          float pool = exp(-lanR2 * 1.9);
+          frontCol *= 1.0 + uMode * pool * ((uFlick * 0.22 - 0.04) * motion + 0.05);
+        }
+        if (matF.b > 0.005) {
+          frontCol += vec3(0.32, 0.20, 0.05) * matF.b * uMode * (0.78 + 0.22 * uFlick * motion);
+        }
+      }
+    }
+
+    // --- E. Vapor suave saliendo de la taza de café en coordenadas bloqueadas del plate (jamás se desalinea) ---
+    if (motion > 0.01) {
+      vec2 rel = vec2((bf.x - uMugRim.x) * uAspect, uMugRim.y - bf.y);
+      if (rel.y > -0.005 && rel.y < 0.115 && abs(rel.x) < 0.055) {
+        float h = clamp(rel.y / 0.105, 0.0, 1.0);
+        float curl = sin(h * 7.5 - t * 1.65) * 0.0065 * h + cos(h * 4.2 - t * 1.1) * 0.004 * h
+                   - uBreezeVel.x * 0.014 * h;
+        float width = 0.0065 + h * 0.017;
+        float envX = exp(-pow((rel.x - curl) / width, 2.0));
+        float envY = smoothstep(0.0, 0.16, h) * (1.0 - smoothstep(0.55, 1.0, h));
+        float wisp = fbm(vec2((rel.x - curl) * 38.0, rel.y * 28.0 - t * 0.95));
+        steamAlpha = envX * envY * smoothstep(0.34, 0.78, wisp) * mix(0.24, 0.34, uMode);
+        steamCol = mix(vec3(0.99, 0.97, 0.93), vec3(0.98, 0.86, 0.68), uMode);
+      }
     }
   }
 
@@ -489,6 +597,7 @@ void main() {
     compAlpha = compAlpha + steamAlpha * (1.0 - compAlpha);
   }
 
+  if (compAlpha <= 0.001) discard;
   outColor = vec4(compCol * compAlpha, compAlpha);
 }
 `;
@@ -667,47 +776,64 @@ export function drawLaptopScreen(
   ctx: CanvasRenderingContext2D,
   timeSec: number,
   duskMix: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  drawChrome = true
 ): void {
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
+  const bgColor = duskMix > 0.5 ? '#0e131b' : '#121822';
 
-  // Fondo carbón oscuro ligeramente más cálido/profundo al atardecer
-  ctx.fillStyle = duskMix > 0.5 ? '#0e131b' : '#121822';
-  ctx.fillRect(0, 0, w, h);
+  if (drawChrome) {
+    // Fondo carbón oscuro ligeramente más cálido/profundo al atardecer
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, w, h);
 
-  // Barra superior minimalista del editor
-  ctx.fillStyle = '#1b2432';
-  ctx.fillRect(0, 0, w, 26);
+    // Barra superior minimalista del editor
+    ctx.fillStyle = '#1b2432';
+    ctx.fillRect(0, 0, w, 26);
 
-  const dots = ['#c96f63', '#d9a75c', '#6ea87d'];
-  dots.forEach((c, i) => {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.arc(16 + i * 14, 13, 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
+    const dots = ['#c96f63', '#d9a75c', '#6ea87d'];
+    for (let i = 0; i < dots.length; i++) {
+      ctx.fillStyle = dots[i];
+      ctx.beginPath();
+      ctx.arc(16 + i * 14, 13, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  ctx.fillStyle = '#8b9bb0';
-  ctx.font = '600 11px ui-monospace, SFMono-Regular, Consolas, monospace';
-  ctx.fillText('portfolio — systems.ts', 68, 17);
+    ctx.fillStyle = '#8b9bb0';
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Consolas, monospace';
+    ctx.fillText('portfolio — systems.ts', 68, 17);
 
-  // Panel lateral discreto de archivos
-  ctx.fillStyle = '#141c27';
-  ctx.fillRect(0, 26, 86, h - 26);
-  ctx.fillStyle = 'rgba(232, 168, 85, 0.22)';
-  ctx.fillRect(0, 58, 86, 18);
+    // Panel lateral discreto de archivos
+    ctx.fillStyle = '#141c27';
+    ctx.fillRect(0, 26, 86, h - 46);
+    ctx.fillStyle = 'rgba(232, 168, 85, 0.22)';
+    ctx.fillRect(0, 58, 86, 18);
 
-  const files = ['esports.sql', 'systems.ts', 'etl-dw.ts', 'deploy.yml'];
-  ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Consolas, monospace';
-  files.forEach((f, idx) => {
-    ctx.fillStyle = idx === 1 ? '#f0c57b' : '#738499';
-    ctx.fillText(f, 10, 48 + idx * 22);
-  });
+    const files = ['esports.sql', 'systems.ts', 'etl-dw.ts', 'deploy.yml'];
+    ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Consolas, monospace';
+    for (let idx = 0; idx < files.length; idx++) {
+      ctx.fillStyle = idx === 1 ? '#f0c57b' : '#738499';
+      ctx.fillText(files[idx], 10, 48 + idx * 22);
+    }
 
-  // Divisor vertical
-  ctx.fillStyle = '#233042';
-  ctx.fillRect(86, 26, 1, h - 26);
+    // Divisor vertical
+    ctx.fillStyle = '#233042';
+    ctx.fillRect(86, 26, 1, h - 46);
+
+    // Barra de estado inferior
+    ctx.fillStyle = '#1a2535';
+    ctx.fillRect(0, h - 20, w, 20);
+    ctx.fillStyle = '#e8a855';
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Consolas, monospace';
+    ctx.fillText('MAIN', 10, h - 6);
+    ctx.fillStyle = '#92a5bc';
+    ctx.fillText('TypeScript · PL/SQL · Docker · Cloudflare', 56, h - 6);
+  } else {
+    // Repintar solo el área de código móvil (evita redibujar barra superior, sidebar y estado cada tick)
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(87, 26, w - 87, h - 46);
+  }
 
   // Líneas de código/terminal con scroll lento o fijo en reduced-motion
   const lineH = 17.5;
@@ -722,11 +848,12 @@ export function drawLaptopScreen(
 
   ctx.font = '500 12px ui-monospace, SFMono-Regular, Consolas, monospace';
   for (let row = 0; row < 16; row++) {
-    const entry = CODE_LINES[(firstIdx + row) % CODE_LINES.length];
+    const lineIdx = (firstIdx + row) % CODE_LINES.length;
+    const entry = CODE_LINES[lineIdx];
     const y = 46 + (row - frac) * lineH;
     // Número de línea sutil
     ctx.fillStyle = '#47566a';
-    ctx.fillText(String(((firstIdx + row) % CODE_LINES.length) + 1).padStart(2, '0'), 98, y);
+    ctx.fillText(lineIdx < 9 ? `0${lineIdx + 1}` : `${lineIdx + 1}`, 98, y);
     ctx.fillStyle = entry.color;
     ctx.fillText(entry.text, 122, y);
   }
@@ -738,13 +865,4 @@ export function drawLaptopScreen(
     ctx.fillStyle = '#e8a855';
     ctx.fillRect(122, h - 38, 7, 13);
   }
-
-  // Barra de estado inferior
-  ctx.fillStyle = '#1a2535';
-  ctx.fillRect(0, h - 20, w, 20);
-  ctx.fillStyle = '#e8a855';
-  ctx.font = '600 10px ui-monospace, SFMono-Regular, Consolas, monospace';
-  ctx.fillText('MAIN', 10, h - 6);
-  ctx.fillStyle = '#92a5bc';
-  ctx.fillText('TypeScript · PL/SQL · Docker · Cloudflare', 56, h - 6);
 }
